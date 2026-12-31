@@ -1,7 +1,9 @@
 name: Godot Android APK
 on:
   push:
-    branches: [godot-migration, main]
+    branches: [godot-migration, main, feature/open-world-sandbox-systems]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
