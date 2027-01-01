@@ -75,6 +75,12 @@ func _city() -> void:
 	sky_mat.ground_bottom_color = Color(0.12,0.14,0.18)
 	sky_mat.ground_horizon_color = Color(0.48,0.42,0.38)
 	sky.sky_material = sky_mat
+	# Load an equirectangular HDR panorama when the licensed asset is present.
+	var hdri_path := "res://assets/sky/hansaplatz_2k.hdr"
+	if ResourceLoader.exists(hdri_path):
+		var panorama := PanoramaSkyMaterial.new()
+		panorama.panorama = load(hdri_path)
+		sky.sky_material = panorama
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.62,0.68,0.82)
