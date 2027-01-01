@@ -93,6 +93,10 @@ func _city() -> void:
 	env.ambient_light_color = Color(0.62,0.68,0.82)
 	env.ambient_light_energy = 0.85
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.adjustment_enabled = true
+	env.adjustment_brightness = 1.02
+	env.adjustment_contrast = 1.08
+	env.adjustment_saturation = 1.12
 	env.fog_enabled = true
 	# GL Compatibility has no native volumetric fog; use depth + height fog as a low-cost atmospheric fallback.
 	env.fog_mode = Environment.FOG_MODE_DEPTH_HEIGHT
