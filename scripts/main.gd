@@ -371,6 +371,16 @@ func _create_drivable_car(pos: Vector3) -> void:
 	car_paint.clearcoat_enabled = true
 	car_paint.clearcoat = 0.72
 	car_paint.clearcoat_roughness = 0.2
+	var ao_noise := FastNoiseLite.new()
+	ao_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	ao_noise.frequency = 0.045
+	var ao_map := NoiseTexture2D.new()
+	ao_map.width = 128
+	ao_map.height = 128
+	ao_map.noise = ao_noise
+	car_paint.ao_enabled = true
+	car_paint.ao_texture = ao_map
+	car_paint.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	body_shape.material = car_paint
 	body_mesh.mesh = body_shape
 	body_mesh.position.y = 0.75
