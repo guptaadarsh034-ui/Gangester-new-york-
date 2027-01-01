@@ -387,6 +387,15 @@ func _create_drivable_car(pos: Vector3) -> void:
 	car_paint.ao_enabled = true
 	car_paint.ao_texture = ao_map
 	car_paint.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+	var rough_noise := FastNoiseLite.new()
+	rough_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	rough_noise.frequency = 0.08
+	var rough_map := NoiseTexture2D.new()
+	rough_map.width = 128
+	rough_map.height = 128
+	rough_map.noise = rough_noise
+	car_paint.roughness_texture = rough_map
+	car_paint.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
 	body_shape.material = car_paint
 	body_mesh.mesh = body_shape
 	body_mesh.position.y = 0.75
