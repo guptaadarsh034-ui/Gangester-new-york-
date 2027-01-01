@@ -367,7 +367,11 @@ func _create_drivable_car(pos: Vector3) -> void:
 	var body_mesh := MeshInstance3D.new()
 	var body_shape := BoxMesh.new()
 	body_shape.size = Vector3(2.25, 0.8, 4.2)
-	body_shape.material = _mat(Color(0.12,0.35,0.72),0.42,0.25)
+	var car_paint := _mat(Color(0.12,0.35,0.72),0.28,0.32)
+	car_paint.clearcoat_enabled = true
+	car_paint.clearcoat = 0.72
+	car_paint.clearcoat_roughness = 0.2
+	body_shape.material = car_paint
 	body_mesh.mesh = body_shape
 	body_mesh.position.y = 0.75
 	drivable_car.add_child(body_mesh)
