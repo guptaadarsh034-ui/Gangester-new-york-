@@ -19,6 +19,7 @@ var vehicle_hint: Label
 func _ready() -> void:
 	_input_setup()
 	_city()
+	_create_displacement_terrain()
 	_make_player()
 	_mission()
 	_hud()
