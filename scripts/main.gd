@@ -21,6 +21,7 @@ func _ready() -> void:
 	_city()
 	_create_displacement_terrain()
 	_create_reflection_probe()
+	_create_ambient_particles()
 	_make_player()
 	_mission()
 	_hud()
@@ -597,3 +598,33 @@ func _create_reflection_probe() -> void:
 	probe.update_mode = ReflectionProbe.UPDATE_ONCE
 	probe.max_distance = 90.0
 	add_child(probe)
+
+
+func _create_ambient_particles() -> void:
+	# Lightweight CPU particles keep the effect compatible with mobile GPUs.
+	var dust := CPUParticles3D.new()
+	dust.name = "StreetDustParticles"
+	dust.amount = 70
+	dust.lifetime = 7.0
+	dust.preprocess = 2.0
+	dust.emitting = true
+	dust.position = Vector3(0.0, 2.2, 0.0)
+	dust.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	dust.emission_box_extents = Vector3(28.0, 3.0, 48.0)
+	dust.direction = Vector3(0.15, 0.25, 0.0)
+	dust.spread = 35.0
+	dust.gravity = Vector3(0.0, -0.12, 0.0)
+	dust.initial_velocity_min = 0.08
+	dust.initial_velocity_max = 0.35
+	dust.scale_amount_min = 0.025
+	dust.scale_amount_max = 0.055
+	var particle_mesh := SphereMesh.new()
+	particle_mesh.radius = 0.06
+	particle_mesh.height = 0.12
+	var particle_material := StandardMaterial3D.new()
+	particle_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	particle_material.albedo_color = Color(0.85, 0.78, 0.62, 0.55)
+	particle_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	particle_mesh.material = particle_material
+	dust.mesh = particle_mesh
+	add_child(dust)
