@@ -527,3 +527,31 @@ func _phone_app_selected(app_name: String) -> void:
 			phone_status_label.text = "MISSIONS: " + objective_label.text
 		_:
 			phone_status_label.text = "SETTINGS: Audio and gameplay options will be added in a later update."
+
+
+func _create_displacement_terrain() -> void:
+	# A subdivided mobile-friendly terrain mesh uses a procedural noise height map.
+	var terrain := MeshInstance3D.new()
+	terrain.name = "DisplacementMappedTerrain"
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(180.0, 140.0)
+	plane.subdivide_width = 80
+	plane.subdivide_depth = 64
+	terrain.mesh = plane
+	terrain.position = Vector3(0.0, -0.31, 0.0)
+	var noise := FastNoiseLite.new()
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
+	noise.frequency = 0.035
+	noise.fractal_octaves = 3
+	var height_map := NoiseTexture2D.new()
+	height_map.width = 256
+	height_map.height = 256
+	height_map.noise = noise
+	var material := ShaderMaterial.new()
+	material.shader = load("res://shaders/displacement_terrain.gdshader")
+	material.set_shader_parameter("displacement_map", height_map)
+	material.set_shader_parameter("displacement_strength", 0.18)
+	material.set_shader_parameter("displacement_scale", 4.0)
+	material.set_shader_parameter("terrain_color", Color(0.19, 0.22, 0.20, 1.0))
+	terrain.material_override = material
+	add_child(terrain)
