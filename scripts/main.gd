@@ -20,6 +20,7 @@ func _ready() -> void:
 	_input_setup()
 	_city()
 	_create_displacement_terrain()
+	_create_reflection_probe()
 	_make_player()
 	_mission()
 	_hud()
@@ -584,3 +585,15 @@ func _create_displacement_terrain() -> void:
 	material.set_shader_parameter("terrain_color", Color(0.19, 0.22, 0.20, 1.0))
 	terrain.material_override = material
 	add_child(terrain)
+
+
+func _create_reflection_probe() -> void:
+	# Compatibility-renderer fallback: a bounded cubemap probe, not a true planar mirror.
+	var probe := ReflectionProbe.new()
+	probe.name = "StreetReflectionProbe"
+	probe.position = Vector3(0.0, 4.0, 0.0)
+	probe.size = Vector3(42.0, 14.0, 72.0)
+	probe.box_projection = true
+	probe.update_mode = ReflectionProbe.UPDATE_ONCE
+	probe.max_distance = 90.0
+	add_child(probe)
