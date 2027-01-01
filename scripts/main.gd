@@ -15,6 +15,7 @@ var drivable_car: CharacterBody3D
 var in_vehicle := false
 var vehicle_speed := 0.0
 var vehicle_hint: Label
+var motion_blur_overlay: ColorRect
 
 func _ready() -> void:
 	_input_setup()
@@ -34,6 +35,10 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(player): return
 	health_label.text = "♥  %d" % player.health
 	if is_instance_valid(phone_gps_label): phone_gps_label.text = objective_label.text
+	if is_instance_valid(motion_blur_overlay):
+		var blur_material := motion_blur_overlay.material as ShaderMaterial
+		if blur_material:
+			blur_material.set_shader_parameter("strength", 0.0025 * clampf(absf(vehicle_speed) / 13.0, 0.0, 1.0) if in_vehicle else 0.0)
 	if player.health <= 0 and stage < 3:
 		stage = 4
 		_refresh()
@@ -310,6 +315,15 @@ func _hud() -> void:
 	var ui := Control.new()
 	ui.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	layer.add_child(ui)
+	motion_blur_overlay = ColorRect.new()
+	motion_blur_overlay.name = "DrivingSpeedBlur"
+	motion_blur_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	motion_blur_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blur_material := ShaderMaterial.new()
+	blur_material.shader = load("res://shaders/speed_blur.gdshader")
+	blur_material.set_shader_parameter("strength", 0.0)
+	motion_blur_overlay.material = blur_material
+	ui.add_child(motion_blur_overlay)
 	title_label=_label(ui,"GANGSTER: NEW YORK  •  CHAPTER 01",Vector2(28,18),24)
 	objective_label=_label(ui,"",Vector2(28,55),19)
 	health_label=_label(ui,"♥  100",Vector2(28,88),20)
