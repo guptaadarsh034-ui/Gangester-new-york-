@@ -13,26 +13,66 @@ jobs:
   export-android:
     name: Export Android ARM64 APK
     runs-on: ubuntu-latest
-    container:
-      image: barichello/godot-ci:4.5.1
     steps:
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y unzip wget fontconfig
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Install Godot 4.5.1
+        run: |
+          mkdir -p "$RUNNER_TEMP/godot" "$HOME/.local/share/godot/export_templates/4.5.1.stable"
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_linux.x86_64.zip -O "$RUNNER_TEMP/godot/godot.zip"
+          unzip -q "$RUNNER_TEMP/godot/godot.zip" -d "$RUNNER_TEMP/godot"
+          sudo install -m 0755 "$RUNNER_TEMP/godot/Godot_v4.5.1-stable_linux.x86_64" /usr/local/bin/godot
+          wget -q https://github.com/godotengine/godot/releases/download/4.5.1-stable/Godot_v4.5.1-stable_export_templates.tpz -O "$RUNNER_TEMP/godot/templates.tpz"
+          unzip -q "$RUNNER_TEMP/godot/templates.tpz" -d "$RUNNER_TEMP/godot/templates"
+          cp "$RUNNER_TEMP/godot/templates/templates/"* "$HOME/.local/share/godot/export_templates/4.5.1.stable/"
+
+      - name: Configure Godot Android paths
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/java_sdk_path = "$JAVA_HOME"
+          EOF
+
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Validate project files
+      - name: Validate project and Android preset
         run: |
           test -f project.godot
           test -f export_presets.cfg
           grep -q 'name="Android"' export_presets.cfg
-
-      - name: Create output directory
-        run: mkdir -p build
+          godot --version
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
-      - name: Export Android APK
-        run: godot --headless --path . --export-debug "Android" build/GangsterNewYork-debug.apk
+      - name: Export Android ARM64 APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug "Android" build/GangsterNewYork-debug.apk
+          test -s build/GangsterNewYork-debug.apk
+          file build/GangsterNewYork-debug.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
